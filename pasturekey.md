@@ -30,9 +30,7 @@ See our
 [online Pasture Key API docs](https://data.pasturekey.cibolabs.com/swagger)
 for the list of endpoints.
 
-## Properties
-
-### Pasture Key properties
+## Pasture Key properties
 
 A Pasture Key property is associated with one or more paddocks.
 Users create their property and map their paddocks using the
