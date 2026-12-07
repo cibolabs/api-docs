@@ -45,7 +45,7 @@ specifying the property ID and optional paddock IDs. See the examples below.
 
 Date | Change | endpoints
 ---- | ------ | --------
-2026-12-07 | Removed the Device endpoints | `/newdevice`, `/adddevicepointaoi`, `/deletedeviceaoi`, `/canceldevice`
+2026-12-07 | Removed four retired endpoints | —
 2026-09-15 | Added `signal_strength` opt-in query parameter to `/getimagedates` returning property captured percent and signal strength breakdown | `/getimagedates`
 2026-08-07 | Added `cluster` query parameter | `/snapshot`, `/geom`, `/getpaddockinfo` 
 2026-08-03 | Added `signal_strength` opt-in query parameter to `/gettsdmstats` and added `signal_strength` plus `nearest_signal_dates` to TSDM stats in `/snapshot`. | /gettsdmstats, /snapshot |
