@@ -30,14 +30,7 @@ See our
 [online Pasture Key API docs](https://data.pasturekey.cibolabs.com/swagger)
 for the list of endpoints.
 
-## Properties and devices
-
-The Pasture Key API supports two Pasture Key related services:
-
-1. Pasture Key properties
-2. Pasture Key Devices
-
-### Pasture Key properties
+## Pasture Key properties
 
 A Pasture Key property is associated with one or more paddocks.
 Users create their property and map their paddocks using the
@@ -48,26 +41,11 @@ The backend processes satellite imagery for the property's paddocks.
 A property's data is retrieved using the pasturekey API endpoints,
 specifying the property ID and optional paddock IDs. See the examples below.
 
-### Pasture Key devices
-
-Note: The device service is under review.
-Please contact support@cibolabs.com.au if you would like access to this service.
-
-A Pasture Key device is associated with one or more areas of interest (AOI).
-A device and its AOIs are created (and deleted) using the device endpoints.
-See the examples below.
-
-After AOIs have been added, the backend processes the imagery.
-There will be a delay before the data is available to be queried.
-
-A device's data is retrieved using the pasture key endpoints.
-When using these endpoints for a device, specify the device ID
-(instead of the property ID) and optional AOI IDs (instead of paddock IDs).
-
 ## Most recent changes
 
 Date | Change | endpoints
 ---- | ------ | --------
+2026-12-07 | Removed four retired endpoints | —
 2026-09-15 | Added `signal_strength` opt-in query parameter to `/getimagedates` returning property captured percent and signal strength breakdown | `/getimagedates`
 2026-08-07 | Added `cluster` query parameter | `/snapshot`, `/geom`, `/getpaddockinfo` 
 2026-08-03 | Added `signal_strength` opt-in query parameter to `/gettsdmstats` and added `signal_strength` plus `nearest_signal_dates` to TSDM stats in `/snapshot`. | /gettsdmstats, /snapshot |
@@ -1348,112 +1326,6 @@ When status is FAILED, the message attribute will instruct you to contact suppor
 }
 ```
 
-### Device endpoints
-
-#### /newdevice
-
-Create a new device and return the device ID. This is a POST request and takes no parameters. The returned
-JSON contains the newly allocated device ID. This device ID can be used with the /adddevicepointaoi endpoint
-as described below.
-
-**Request**
-
-```bash
-curl -s -X POST \
-    --output data.json \
-    -H "Content-Type: application/json" \
-    -H "Authorization: Bearer ${TOKEN}" \
-    "https://data.pasturekey.cibolabs.com/newdevice"
-```
-
-**Response**
-
-```json
-{
-    "device_id": "cbcd085f-0865-46d8-b496-ce5c2291943b"
-}
-```
-
-#### /adddevicepointaoi
-
-Add an AOI to an existing device. The is a POST request and it takes parameters on the endpoint
-path. These parameters describe the AOI its center (given as longitude and latitude in decimal degrees) and radius 
-in metres. The response is JSON and contains the AOI ID of the newly created AOI.
-
-Once the AOI is added and the backprocessing has completed then data will be able to be
-queried on the device and AOI with the endpoints described above.
-
-**Request**
-
-```bash
-device_id=cbcd085f-0865-46d8-b496-ce5c2291943b
-longitude=144.1
-latitude=-27.1
-radius=200
-curl -s -X POST \
-    --output data.json \
-    -H "Content-Type: application/json" \
-    -H "Authorization: Bearer ${TOKEN}" \
-    "https://data.pasturekey.cibolabs.com/adddevicepointaoi/${device_id}/${longitude}/${latitude}/${radius}"
-```
-
-**Response**
-
-```json
-    {
-        "aoi_id": "8531fb3f-3fdd-4f19-a95a-071d9f0b2fc3"
-    }
-```
-
-#### /deletedeviceaoi
-
-Delete a device AOI. This is a POST request and takes the device ID and  AOI ID as a path parameters.
-Once a call to the endpoint has been made, the data for the AOI will no longer be updated
-by the backend.
-
-```bash
-device_id=cbcd085f-0865-46d8-b496-ce5c2291943b
-aoi_id=8531fb3f-3fdd-4f19-a95a-071d9f0b2fc3
-curl -s -X POST \
-    --output data.json \
-    -H "Content-Type: application/json" \
-    -H "Authorization: Bearer ${TOKEN}" \
-    "https://data.pasturekey.cibolabs.com/deletedeviceaoi/${device_id}/${aoi_id}"
-```
-
-**Response**
-
-```json
-    {
-    	"message": "AOI 8531fb3f-3fdd-4f19-a95a-071d9f0b2fc3 deleted"
-    }
-```
-
-#### /canceldevice
-
-Cancel a device. Any AOIs for the device will no longer be updated by the backend.
-This endpoint takes a single path parameter which is the device ID. This is a POST
-request.
-
-** Request **
-
-```bash
-device_id=cbcd085f-0865-46d8-b496-ce5c2291943b
-curl -s -X POST \
-    --output data.json \
-    -H "Content-Type: application/json" \
-    -H "Authorization: Bearer ${TOKEN}" \
-    "https://data.pasturekey.cibolabs.com/canceldevice/${device_id}"
-```
-
-**Response**
-
-```json
-    {
-        "message": "Device cbcd085f-0865-46d8-b496-ce5c2291943b deleted"
-    }
-```
-
 ### Deprecated endpoints
 
 #### /getpaddocktsdmts
@@ -1798,50 +1670,6 @@ Status: SUCCEEDED
 Final status reached: SUCCEEDED
 Downloading geojson from https://pkey-subpaddock-batch-dev-outbucket.s3.amazonaws.com/pkey_subpaddock_6e65fdc2-5779-4636-b77e-cf11e44ba46b-20260205_00_o268.geojson?AWSAccessKeyId=AKIAUZPNLACPXMIVFZFE&Signature=ss9bCffStHcZ%2FfWIhk6bsDJ94EM%3D&Expires=1773870181...
 ```
-
-## Device workflow example
-
-Below is a worked example for the device endpoints. It creates a new device and AOI then deletes them.
-It assumes you have already called the [login endpoint](login.md) to create the
-access TOKEN variable.
-
-```bash
-# create a new device and save the device_id into newdevice.json
-curl -s -X POST \
-    --output newdevice.json \
-    -H "Content-Type: application/json" \
-    -H "Authorization: Bearer ${TOKEN}" \
-    "https://data.pasturekey.cibolabs.com/newdevice"
-    
-# using the device_id from above, create a new aoi
-device_id=`cat newdevice.json | jq -r '.device_id'`
-longitude=144.1
-latitude=-27.1
-radius=200
-curl -s -X POST \
-    --output newaoi.json \
-    -H "Content-Type: application/json" \
-    -H "Authorization: Bearer ${TOKEN}" \
-    "https://data.pasturekey.cibolabs.com/adddevicepointaoi/${device_id}/${longitude}/${latitude}/${radius}"
-    
-# extract the AOI id
-aoi_id=`cat newaoi.json | jq -r '.aoi_id'`
-
-# Now delete the AOI
-curl -s -X POST \
-    --output data.json \
-    -H "Content-Type: application/json" \
-    -H "Authorization: Bearer ${TOKEN}" \
-    "https://data.pasturekey.cibolabs.com/deletedeviceaoi/${device_id}/${aoi_id}"
-
-# and the device
-curl -s -X POST \
-    --output data.json \
-    -H "Content-Type: application/json" \
-    -H "Authorization: Bearer ${TOKEN}" \
-    "https://data.pasturekey.cibolabs.com/canceldevice/${device_id}"
-```
-
 
 ## Chaining
 
